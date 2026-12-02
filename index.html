@@ -215,8 +215,8 @@ function photoDrop(i,anim){
 
 function ascend(){
   const H=app.clientHeight;
-  lans.forEach((b,j)=>b.animate([{transform:'translateY(0) scale(1)',opacity:1},{transform:'translateY(-'+(H*.35)+'px) scale(.8)',opacity:1,offset:.45},{transform:'translateY(-'+(H+180)+'px) scale(.35)',opacity:0}],{duration:4200,delay:j*350,easing:'ease-in',fill:'forwards'}));
-  setTimeout(fireworks,4700);
+  lans.forEach((b,j)=>b.animate([{transform:'translateY(0) scale(1)',opacity:1},{transform:'translateY(-'+(H*.35)+'px) scale(.8)',opacity:1,offset:.45},{transform:'translateY(-'+(H+180)+'px) scale(.35)',opacity:0}],{duration:2200,delay:j*200,easing:'ease-in',fill:'forwards'}));
+  setTimeout(fireworks,2700);
 }
 
 function fireworks(){
