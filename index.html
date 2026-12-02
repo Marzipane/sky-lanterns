@@ -44,6 +44,7 @@ h1{margin:0;font-family:Chonburi,Georgia,serif;font-weight:400;color:var(--gold)
 .lan:hover .halo,.lan:focus-visible .halo{transform:scale(1.2)}
 .lan:focus-visible{outline:none}
 @keyframes sway{50%{transform:translateY(-8px) rotate(3deg)}}
+.ember{position:absolute;width:5px;height:5px;border-radius:50%;background:#ffd98a;box-shadow:0 0 8px 3px rgba(255,170,70,.7);pointer-events:none;z-index:1}
 .glow{position:absolute;inset:0;z-index:4;pointer-events:none;background:radial-gradient(circle at 50% 50%,rgba(255,200,110,.55),rgba(255,160,60,.15) 40%,transparent 70%);animation:flash 1s ease-out forwards}
 @keyframes flash{0%{opacity:0}40%{opacity:1}100%{opacity:0}}
 .cl{position:absolute;inset:0;z-index:5;background:radial-gradient(circle at 50% 46%,rgba(60,40,70,.88),rgba(5,7,25,.95) 70%);animation:fade .5s}
@@ -215,7 +216,21 @@ function photoDrop(i,anim){
 
 function ascend(){
   const H=app.clientHeight;
-  lans.forEach((b,j)=>b.animate([{transform:'translateY(0) scale(1)',opacity:1},{transform:'translateY(-'+(H*.35)+'px) scale(.8)',opacity:1,offset:.45},{transform:'translateY(-'+(H+180)+'px) scale(.35)',opacity:0}],{duration:2200,delay:j*200,easing:'ease-in',fill:'forwards'}));
+  lans.forEach((b,j)=>b.animate([
+    {transform:'translateY(0) scale(1) rotate(0)'},
+    {transform:'translateY(10px) scale(1.15) rotate(0)',offset:.1},
+    {transform:'translateY(-'+(H*.3)+'px) scale(.9) rotate(-8deg)',offset:.42},
+    {transform:'translateY(-'+(H*.65)+'px) scale(.62) rotate(7deg)',offset:.72},
+    {transform:'translateY(-'+(H+180)+'px) scale(.35) rotate(0)',opacity:0}
+  ],{duration:2200,delay:j*200,easing:'ease-in',fill:'forwards'}));
+  const A=app.getBoundingClientRect();
+  const emb=setInterval(()=>lans.forEach(b=>{
+    const R=b.querySelector('svg').getBoundingClientRect();if(R.bottom<A.top-20)return;
+    for(let n=0;n<2;n++){const e=document.createElement('div');e.className='ember';
+      e.style.left=(R.left-A.left+R.width/2+(rnd()-.5)*R.width*.4)+'px';e.style.top=(R.top-A.top+R.height*.85)+'px';app.appendChild(e);
+      e.animate([{transform:'translate(-50%,0) scale(1)',opacity:1},{transform:'translate(calc(-50% + '+((rnd()-.5)*40)+'px),'+(50+rnd()*70)+'px) scale(.2)',opacity:0}],{duration:800+rnd()*500,easing:'ease-out'}).onfinish=()=>e.remove()}
+  }),45);
+  setTimeout(()=>clearInterval(emb),2700);
   setTimeout(fireworks,2700);
 }
 
