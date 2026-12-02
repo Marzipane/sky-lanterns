@@ -228,8 +228,8 @@ function fireworks(){
     if(r.w){const w=document.createElement('div');w.className='word';w.lang='th';w.textContent=r.w;w.style.left=r.x+'px';w.style.top=r.y+'px';f.appendChild(w);setTimeout(()=>w.remove(),3300)}};
   const tick=t=>{
     if(!alive)return;
-    const gap=count<WORDS.length?900:1100;
-    if(t-last>gap+rnd()*400){launch();last=t}
+    const gap=count<WORDS.length?650:420;
+    if(t-last>gap+rnd()*300){launch();if(count>WORDS.length&&rnd()<.55)launch();last=t}
     ctx.globalCompositeOperation='source-over';ctx.fillStyle='rgba(5,7,32,.2)';ctx.fillRect(0,0,W,H);
     ctx.globalCompositeOperation='lighter';
     for(let j=rockets.length-1;j>=0;j--){const r=rockets[j];r.y+=r.vy;r.vy*=.985;ctx.fillStyle=r.c;ctx.beginPath();ctx.arc(r.x,r.y,3,0,7);ctx.fill();if(r.y<=r.ty||r.vy>-1){burst(r);rockets.splice(j,1)}}
