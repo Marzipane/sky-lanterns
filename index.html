@@ -68,6 +68,7 @@ h1{margin:0;font-family:Chonburi,Georgia,serif;font-weight:400;color:var(--gold)
 .msg{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px max(5vw,16px);pointer-events:none}
 .msg h2{font-family:Chonburi,Georgia,serif;font-weight:400;color:var(--gold);font-size:clamp(32px,8vw,64px);line-height:1.45;margin:0;text-shadow:0 0 30px rgba(231,184,74,.5);animation:rise 1.6s both}
 .msg p{margin:2px 0 0;font-size:clamp(17px,3vw,22px);color:var(--ink);animation:rise 1.6s .6s both}
+.msg p.th{font-size:clamp(15px,2.6vw,19px);color:#fbe6b0;margin-top:12px;animation-delay:1.8s}
 .msg button{pointer-events:auto;justify-self:center;margin-top:28px;background:none;border:1px solid rgba(231,184,74,.5);color:var(--gold);border-radius:99px;padding:8px 20px;font:14px Prompt,sans-serif;cursor:pointer;animation:rise 1s 3s both}
 @keyframes rise{from{opacity:0;transform:translateY(16px)}}
 @media(prefers-reduced-motion:reduce){.lan{transition:none}.lan .bob,.star,.far,.flame{animation:none}}
@@ -204,7 +205,7 @@ function photoDrop(i,anim){
     const b=lans[i];b.classList.add('seen');seen.add(i);dots[seen.size-1].classList.add('on');
     b.animate([{opacity:0,transform:'translateY(-30px) scale(.6)'},{opacity:1,transform:'translateY(0) scale(1)'}],{duration:900,easing:'ease-out'});
     busy=false;
-    if(seen.size===3){document.getElementById('sub').style.opacity=0;setTimeout(fireworks,1200)}
+    if(seen.size===3){document.getElementById('sub').style.opacity=0;setTimeout(ascend,1000)}
   }
   ov.querySelector('.cx').onclick=e=>{e.stopPropagation();close()};
   ov.querySelector('.nav.l').onclick=e=>{e.stopPropagation();back()};
@@ -212,9 +213,15 @@ function photoDrop(i,anim){
   ov.onclick=e=>{if(e.clientX<ov.getBoundingClientRect().left+ov.clientWidth/3)back();else fwd()};
 }
 
+function ascend(){
+  const H=app.clientHeight;
+  lans.forEach((b,j)=>b.animate([{transform:'translateY(0) scale(1)',opacity:1},{transform:'translateY(-'+(H*.35)+'px) scale(.8)',opacity:1,offset:.45},{transform:'translateY(-'+(H+180)+'px) scale(.35)',opacity:0}],{duration:4200,delay:j*350,easing:'ease-in',fill:'forwards'}));
+  setTimeout(fireworks,4700);
+}
+
 function fireworks(){
   const f=document.createElement('div');f.className='final';
-  f.innerHTML='<canvas></canvas><div class="msg" hidden><h2 lang="th">สุขสันต์วันครบรอบ</h2><p>Happy 1st Anniversary, Keetapat</p><button>Watch again</button></div>';
+  f.innerHTML='<canvas></canvas><div class="msg" hidden><h2 lang="th">สุขสันต์วันครบรอบ</h2><p>Happy 1st Anniversary, Keetapat</p><p class="th" lang="th">เราต้องฉลองครบรอบกันอย่างน้อย 100 ปีนะ</p><button>Watch again</button></div>';
   app.appendChild(f);
   const cv=f.querySelector('canvas'),ctx=cv.getContext('2d'),msg=f.querySelector('.msg');let W=0,H=0;
   const size=()=>{const d=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0)};
@@ -222,9 +229,12 @@ function fireworks(){
   const COL=['#e7b84a','#f2a0b5','#ffffff','#f4a23e','#ffd98a'];
   const rockets=[],parts=[];let alive=true,last=0,count=0;
   const launch=()=>{const word=count<WORDS.length?WORDS[count]:null;count++;
-    rockets.push({x:W*(.15+rnd()*.7),y:H,vy:-(H*.011+rnd()*H*.004),ty:H*(.12+rnd()*.3),c:COL[Math.floor(rnd()*COL.length)],w:word});
+    const h=!word&&count>WORDS.length&&rnd()<.35;
+    rockets.push({x:W*(.2+rnd()*.6),y:H,vy:-(H*.011+rnd()*H*.004),ty:H*(.15+rnd()*.25),c:h?(rnd()<.5?'#ff5d8f':'#ff9ab8'):COL[Math.floor(rnd()*COL.length)],w:word,h});
     if(count===WORDS.length+1)setTimeout(()=>{msg.hidden=false},600)};
-  const burst=r=>{const k=Math.max(1,Math.min(W,H)/600),n=130+Math.floor(rnd()*70),sp=(3.6+rnd()*2.6)*k;for(let j=0;j<n;j++){const a=j/n*Math.PI*2,v=sp*(.6+rnd()*.5);parts.push({x:r.x,y:r.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,c:rnd()<.2?'#fff':r.c})}
+  const burst=r=>{const k=Math.max(1,Math.min(W,H)/600);
+    if(r.h){const hs=(.15+rnd()*.04)*k;for(let j=0;j<170;j++){const a=j/170*Math.PI*2,hx=16*Math.sin(a)**3,hy=-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a));parts.push({x:r.x,y:r.y,vx:hx*hs,vy:hy*hs,l:1,c:rnd()<.15?'#fff':r.c})}return}
+    const n=130+Math.floor(rnd()*70),sp=(3.6+rnd()*2.6)*k;for(let j=0;j<n;j++){const a=j/n*Math.PI*2,v=sp*(.6+rnd()*.5);parts.push({x:r.x,y:r.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,c:rnd()<.2?'#fff':r.c})}
     if(r.w){const w=document.createElement('div');w.className='word';w.lang='th';w.textContent=r.w;w.style.left=r.x+'px';w.style.top=r.y+'px';f.appendChild(w);setTimeout(()=>w.remove(),3300)}};
   const tick=t=>{
     if(!alive)return;
