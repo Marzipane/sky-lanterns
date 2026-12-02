@@ -224,7 +224,7 @@ function fireworks(){
   const launch=()=>{const word=count<WORDS.length?WORDS[count]:null;count++;
     rockets.push({x:W*(.15+rnd()*.7),y:H,vy:-(H*.011+rnd()*H*.004),ty:H*(.12+rnd()*.3),c:COL[Math.floor(rnd()*COL.length)],w:word});
     if(count===WORDS.length+1)setTimeout(()=>{msg.hidden=false},600)};
-  const burst=r=>{const n=60+Math.floor(rnd()*40),sp=1.4+rnd()*2.2;for(let j=0;j<n;j++){const a=j/n*Math.PI*2,v=sp*(.6+rnd()*.5);parts.push({x:r.x,y:r.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,c:rnd()<.2?'#fff':r.c})}
+  const burst=r=>{const k=Math.max(1,Math.min(W,H)/600),n=130+Math.floor(rnd()*70),sp=(3.6+rnd()*2.6)*k;for(let j=0;j<n;j++){const a=j/n*Math.PI*2,v=sp*(.6+rnd()*.5);parts.push({x:r.x,y:r.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,c:rnd()<.2?'#fff':r.c})}
     if(r.w){const w=document.createElement('div');w.className='word';w.lang='th';w.textContent=r.w;w.style.left=r.x+'px';w.style.top=r.y+'px';f.appendChild(w);setTimeout(()=>w.remove(),3300)}};
   const tick=t=>{
     if(!alive)return;
@@ -232,8 +232,8 @@ function fireworks(){
     if(t-last>gap+rnd()*400){launch();last=t}
     ctx.globalCompositeOperation='source-over';ctx.fillStyle='rgba(5,7,32,.2)';ctx.fillRect(0,0,W,H);
     ctx.globalCompositeOperation='lighter';
-    for(let j=rockets.length-1;j>=0;j--){const r=rockets[j];r.y+=r.vy;r.vy*=.985;ctx.fillStyle=r.c;ctx.beginPath();ctx.arc(r.x,r.y,2,0,7);ctx.fill();if(r.y<=r.ty||r.vy>-1){burst(r);rockets.splice(j,1)}}
-    for(let j=parts.length-1;j>=0;j--){const p=parts[j];p.x+=p.vx;p.y+=p.vy;p.vx*=.985;p.vy=p.vy*.985+.035;p.l-=.011;if(p.l<=0){parts.splice(j,1);continue}ctx.globalAlpha=p.l;ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,1.8,0,7);ctx.fill()}
+    for(let j=rockets.length-1;j>=0;j--){const r=rockets[j];r.y+=r.vy;r.vy*=.985;ctx.fillStyle=r.c;ctx.beginPath();ctx.arc(r.x,r.y,3,0,7);ctx.fill();if(r.y<=r.ty||r.vy>-1){burst(r);rockets.splice(j,1)}}
+    for(let j=parts.length-1;j>=0;j--){const p=parts[j];p.x+=p.vx;p.y+=p.vy;p.vx*=.985;p.vy=p.vy*.985+.035;p.l-=.0085;if(p.l<=0){parts.splice(j,1);continue}ctx.globalAlpha=p.l;ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,2.6*p.l+0.8,0,7);ctx.fill()}
     ctx.globalAlpha=1;requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
